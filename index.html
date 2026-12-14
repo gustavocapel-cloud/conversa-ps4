@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PartyLink - Chat Direto PS4 & Celular</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b141a;
+      color: #e9edef;
+      overflow-x: hidden;
+    }
+
+    /* =========================================
+       MODO CELULAR (WHATSAPP DARK ANDROID)
+       ========================================= */
+    body.mode-android {
+      background-color: #0b141a;
+      color: #e9edef;
+    }
+
+    .wa-wallpaper {
+      background-color: #0b141a;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+                        radial-gradient(rgba(0, 168, 132, 0.03) 1px, transparent 1px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+
+    /* =========================================
+       MODO PS4 (PLAYSTATION 4 AZUL DINÂMICO)
+       ========================================= */
+    body.mode-ps4 {
+      background: #001f4d;
+      background: -webkit-linear-gradient(135deg, #00439c 0%, #00235b 55%, #000d26 100%);
+      background: linear-gradient(135deg, #00439c 0%, #00235b 55%, #000d26 100%);
+      color: #ffffff;
+    }
+
+    .ps4-wallpaper {
+      background: transparent;
+    }
+
+    .ps4-bg-shapes {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      display: none;
+    }
+
+    body.mode-ps4 .ps4-bg-shapes {
+      display: block;
+    }
+
+    .ps4-glow-1 {
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(0, 67, 156, 0) 70%);
+      top: -140px;
+      left: -120px;
+    }
+
+    .ps4-glow-2 {
+      position: absolute;
+      width: 580px;
+      height: 580px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.18) 0%, rgba(0, 35, 91, 0) 70%);
+      bottom: -160px;
+      right: -120px;
+    }
+
+    /* =========================================
+       BALÕES DE MENSAGEM ESTILO WHATSAPP
+       ========================================= */
+    .msg-row {
+      display: block;
+      width: 100%;
+      overflow: hidden;
+      clear: both;
+      margin-bottom: 8px;
+      padding-left: 10px;
+      padding-right: 10px;
+    }
+
+    .bubble {
+      position: relative;
+      display: inline-block;
+      max-width: 82%;
+      min-width: 96px;
+      padding: 7px 10px 6px 11px;
+      border-radius: 10px;
+      font-size: 15px;
+      line-height: 1.38;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.35);
+    }
+
+    .bubble.mine {
+      float: right;
+    }
+
+    .bubble.theirs {
+      float: left;
+    }
+
+    @media (min-width: 640px) {
+      .bubble {
+        max-width: 68%;
+        font-size: 16px;
+      }
+    }
+
+    /* Balão Meu - Modo Android (Verde WhatsApp) */
+    body.mode-android .bubble.mine {
+      background-color: #005c4b;
+      color: #e9edef;
+      border-top-right-radius: 2px;
+    }
+
+    body.mode-android .bubble.mine::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: -8px;
+      width: 0;
+      height: 0;
+      border-top: 10px solid #005c4b;
+      border-right: 10px solid transparent;
+    }
+
+    /* Balão Primo - Modo Android (Cinza Escuro WhatsApp) */
+    body.mode-android .bubble.theirs {
+      background-color: #202c33;
+      color: #e9edef;
+      border-top-left-radius: 2px;
+    }
+
+    body.mode-android .bubble.theirs::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -8px;
+      width: 0;
+      height: 0;
+      border-top: 10px solid #202c33;
+      border-left: 10px solid transparent;
+    }
+
+    /* Balão Meu - Modo PS4 (Azul Vibrante PlayStation) */
+    body.mode-ps4 .bubble.mine {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-top-right-radius: 2px;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+    }
+
+    body.mode-ps4 .bubble.mine::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: -8px;
+      width: 0;
+      height: 0;
+      border-top: 10px solid #0284c7;
+      border-right: 10px solid transparent;
+    }
+
+    /* Balão Primo - Modo PS4 (Azul Marinho Escuro) */
+    body.mode-ps4 .bubble.theirs {
+      background-color: #072759;
+      color: #f8fafc;
+      border-top-left-radius: 2px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    body.mode-ps4 .bubble.theirs::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -8px;
+      width: 0;
+      height: 0;
+      border-top: 10px solid #072759;
+      border-left: 10px solid transparent;
+    }
+
+    .bubble-meta {
+      float: right;
+      margin-left: 10px;
+      margin-top: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      line-height: 1;
+      opacity: 0.85;
+    }
+
+    body.mode-android .bubble.mine .bubble-meta {
+      color: #99beb7;
+    }
+
+    body.mode-android .bubble.theirs .bubble-meta {
+      color: #8696a0;
+    }
+
+    body.mode-ps4 .bubble-meta {
+      color: #bae6fd;
+    }
+
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .ps4-quick-btn {
+      background-color: #034ea2;
+      border: 2px solid #38bdf8;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .ps4-quick-btn:hover,
+    .ps4-quick-btn:focus {
+      background-color: #0284c7;
+      border-color: #ffffff;
+    }
+  </style>
+</head>
+<body class="mode-android flex flex-col min-h-screen">
+
+  <!-- Fundo dinâmico exclusivo do Modo PS4 -->
+  <div class="ps4-bg-shapes">
+    <div class="ps4-glow-1"></div>
+    <div class="ps4-glow-2"></div>
+    <svg class="absolute top-12 right-8 w-20 h-20 text-sky-300 opacity-10" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6">
+      <polygon points="50,15 88,82 12,82" />
+    </svg>
+    <svg class="absolute bottom-24 left-8 w-16 h-16 text-sky-300 opacity-10" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6">
+      <circle cx="50" cy="50" r="36" />
+    </svg>
+  </div>
+
+  <!-- =====================================================================
+       TELA PRINCIPAL: CONVERSA DIRETA AUTOMÁTICA (ESTILO WHATSAPP / PS4)
+       ===================================================================== -->
+  <div id="screenChat" class="relative z-10 flex-1 flex flex-col h-screen max-h-screen w-full max-w-3xl mx-auto shadow-2xl">
+
+    <!-- CABEÇALHO SUPERIOR -->
+    <header id="chatTopBar" class="px-3 py-2.5 bg-[#202c33] border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- Avatar Circular do Contato -->
+        <div class="relative shrink-0">
+          <div id="contactAvatar" class="w-10 h-10 rounded-full bg-[#00a884] flex items-center justify-center text-lg font-bold text-[#0b141a]">
+            🎮
+          </div>
+          <span id="avatarOnlineBadge" class="hidden absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#00e676] border-2 border-[#202c33]"></span>
+        </div>
+
+        <!-- Nome do Contato + Status Online em Tempo Real -->
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="contactTitle" class="font-bold text-base text-white truncate leading-tight">
+              Primo (PS4)
+            </span>
+            <span id="deviceBadge" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-bold uppercase tracking-wider text-white/80 shrink-0">
+              Celular
+            </span>
+          </div>
+          <div id="contactStatus" class="text-xs text-[#8696a0] font-medium truncate mt-0.5 flex items-center gap-1.5">
+            <span id="connDot" class="hidden inline-block w-2 h-2 rounded-full bg-[#00e676]"></span>
+            <span id="connText">offline • aguardando entrar</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ações do Cabeçalho -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="btnEditName" onclick="window.partyToggleNameBox()" title="Mudar meu apelido"
+          class="px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-white">
+          ✏️ Nome
+        </button>
+        <button type="button" id="btnRefresh" onclick="window.partyManualSync()" title="Atualizar agora"
+          class="px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-white">
+          ↻
+        </button>
+        <button type="button" id="btnClearChat" onclick="window.partyClear()"
+          class="px-2.5 py-1.5 rounded-full bg-red-500/20 hover:bg-red-500/35 text-xs font-bold text-red-200">
+          Limpar
+        </button>
+      </div>
+    </header>
+
+    <!-- BARRA OPCIONAL PARA EDITAR APELIDO RÁPIDO -->
+    <div id="nameEditBox" class="hidden px-3 py-2 bg-[#182229] border-b border-white/10 flex items-center gap-2 shrink-0">
+      <input type="text" id="customNameInput" maxlength="18" placeholder="Seu apelido (Ex: João)"
+        onkeydown="if(event.keyCode===13){window.partySaveName();}"
+        class="flex-1 px-3 py-1.5 rounded-lg bg-[#2a3942] text-white placeholder-[#8696a0] text-sm focus:outline-none" />
+      <button type="button" onclick="window.partySaveName()"
+        class="px-3 py-1.5 rounded-lg bg-[#00a884] text-[#0b141a] text-xs font-extrabold">
+        Salvar
+      </button>
+      <button type="button" onclick="window.partyToggleNameBox()"
+        class="px-2.5 py-1.5 rounded-lg bg-white/10 text-white text-xs font-bold">
+        ✕
+      </button>
+    </div>
+
+    <!-- ÁREA DE MENSAGENS -->
+    <div id="chatMessages" class="flex-1 overflow-y-auto px-3 sm:px-5 py-3 wa-wallpaper">
+      <div class="text-center my-2">
+        <span class="inline-block px-3 py-1 rounded-lg bg-[#182229] text-[11px] text-[#8696a0] shadow">
+          🔒 Sala direta dos primos conectada automaticamente
+        </span>
+      </div>
+    </div>
+
+    <!-- BARRA DE RESPOSTAS RÁPIDAS (EXIBIDA SOMENTE NO PS4) -->
+    <div id="barPs4Quick" class="hidden px-3 py-2 bg-[#001a42] border-t border-sky-400/30 flex items-center gap-2 overflow-x-auto shrink-0">
+      <span class="text-xs font-extrabold text-sky-300 uppercase shrink-0">Rápido:</span>
+      <button type="button" onclick="window.partyQuickSend('Bora! 🎮')" class="ps4-quick-btn px-3.5 py-2 rounded-xl text-sm shrink-0">Bora!</button>
+      <button type="button" onclick="window.partyQuickSend('Olha trás! ⚠️')" class="ps4-quick-btn px-3.5 py-2 rounded-xl text-sm shrink-0">Olha trás!</button>
+      <button type="button" onclick="window.partyQuickSend('Calma aí ✋')" class="ps4-quick-btn px-3.5 py-2 rounded-xl text-sm shrink-0">Calma aí</button>
+      <button type="button" onclick="window.partyQuickSend('GG! 🏆')" class="ps4-quick-btn px-3.5 py-2 rounded-xl text-sm shrink-0">GG!</button>
+      <button type="button" onclick="window.partyQuickSend('Já volto ⏳')" class="ps4-quick-btn px-3.5 py-2 rounded-xl text-sm shrink-0">Já volto</button>
+    </div>
+
+    <!-- BARRA DE EMOJIS RÁPIDOS -->
+    <div id="barQuickEmojis" class="px-3 py-1.5 bg-[#111b21] border-t border-white/5 flex items-center justify-between gap-1 overflow-x-auto shrink-0">
+      <div class="flex items-center gap-1">
+        <button type="button" onclick="window.partyInsertEmoji('😂')" class="text-xl px-2 py-1 rounded-lg hover:bg-white/10">😂</button>
+        <button type="button" onclick="window.partyInsertEmoji('🔥')" class="text-xl px-2 py-1 rounded-lg hover:bg-white/10">🔥</button>
+        <button type="button" onclick="window.partyInsertEmoji('🎮')" class="text-xl px-2 py-1 rounded-lg hover:bg-white/10">🎮</button>
+        <button type="button" onclick="window.partyInsertEmoji('👀')" class="text-xl px-2 py-1 rounded-lg hover:bg-white/10">👀</button>
+        <button type="button" onclick="window.partyInsertEmoji('💀')" class="text-xl px-2 py-1 rounded-lg hover:bg-white/10">💀</button>
+        <button type="button" onclick="window.partyInsertEmoji('👍')" class="text-xl px-2 py-1 rounded-lg hover:bg-white/10">👍</button>
+        <button type="button" onclick="window.partyInsertEmoji('🏆')" class="text-xl px-2 py-1 rounded-lg hover:bg-white/10">🏆</button>
+      </div>
+      <div class="flex items-center gap-2 shrink-0 pr-1">
+        <span id="syncDiagLabel" class="text-[10px] text-white/45 font-medium">Conectando...</span>
+        <button type="button" onclick="window.partySwitchMode()" class="text-[10px] text-white/35 hover:text-white/75 underline">
+          Trocar modo (Teste)
+        </button>
+      </div>
+    </div>
+
+    <!-- BARRA INFERIOR DE DIGITAÇÃO E ENVIO -->
+    <form id="formSend" onsubmit="return window.partyHandleSubmit(event)" class="px-2.5 py-2 bg-[#111b21] flex items-center gap-2 shrink-0">
+      <input type="text" id="inputMsg" autocomplete="off" maxlength="300" placeholder="Mensagem"
+        onkeydown="window.partyHandleKey(event)"
+        class="flex-1 px-4 py-3 rounded-full bg-[#2a3942] text-white placeholder-[#8696a0] text-base focus:outline-none" />
+      <button type="button" id="btnSend" onclick="window.partyTriggerSend()" aria-label="Enviar mensagem"
+        class="w-12 h-12 rounded-full bg-[#00a884] hover:bg-[#02c39a] text-[#0b141a] flex items-center justify-center shrink-0 shadow-lg">
+        <svg class="w-5 h-5 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+        </svg>
+      </button>
+    </form>
+  </div>
+
+  <script>
+    (function() {
+      // ===================================================================
+      // 1. DETECÇÃO AUTOMÁTICA DO APARELHO (PS4 vs CELULAR)
+      // ===================================================================
+      function detectDeviceRole() {
+        var ua = '';
+        try {
+          ua = (navigator.userAgent || navigator.vendor || window.opera || '').toLowerCase();
+        } catch (e) {}
+
+        // Detecta PlayStation 4 pelo User-Agent do navegador do console
+        if (ua.indexOf('playstation 4') !== -1 ||
+            ua.indexOf('playstation') !== -1 ||
+            ua.indexOf('ps4') !== -1 ||
+            ua.indexOf('orbis') !== -1) {
+          return 'ps4';
+        }
+        return 'android';
+      }
+
+      var appId = typeof __app_id !== 'undefined' ? __app_id : 'partylink_chat_v4';
+      var firebaseConfig = null;
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          firebaseConfig = typeof __firebase_config === 'string'
+            ? JSON.parse(__firebase_config)
+            : __firebase_config;
+        }
+      } catch (e) {
+        firebaseConfig = null;
+      }
+
+      var COLLECTION_NAME = 'partylink_msgs_v4';
+      var PRESENCE_COLLECTION = 'partylink_presence_v4';
+      var currentRole = detectDeviceRole();
+      var myUid = 'uid_' + Math.random().toString(36).substr(2, 9);
+      var myName = (currentRole === 'ps4') ? 'Primo (PS4)' : 'Eu (Celular)';
+      var idToken = '';
+      var pollTimer = null;
+      var heartbeatTimer = null;
+      var peerPresence = null;
+      var localMsgs = [];
+      var lastSendLock = 0;
+
+      // Elementos da interface
+      var chatMessages = document.getElementById('chatMessages');
+      var inputMsg = document.getElementById('inputMsg');
+      var btnSend = document.getElementById('btnSend');
+      var customNameInput = document.getElementById('customNameInput');
+      var nameEditBox = document.getElementById('nameEditBox');
+      var syncDiagLabel = document.getElementById('syncDiagLabel');
+
+      // ===================================================================
+      // 2. AUTENTICAÇÃO ANÔNIMA VIA REST API (FUNCIONA NO PS4 WEBKIT PURO)
+      // ===================================================================
+      function authenticateRest(callback) {
+        if (!firebaseConfig || !firebaseConfig.apiKey) {
+          setDiag('Modo Offline');
+          if (callback) callback();
+          return;
+        }
+
+        try {
+          var authUrl = 'https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' +
+            encodeURIComponent(firebaseConfig.apiKey);
+
+          var xhr = new XMLHttpRequest();
+          xhr.open('POST', authUrl, true);
+          xhr.setRequestHeader('Content-Type', 'application/json');
+          xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4) {
+              if (xhr.status >= 200 && xhr.status < 300) {
+                try {
+                  var data = JSON.parse(xhr.responseText);
+                  if (data.idToken) idToken = data.idToken;
+                  if (data.localId) myUid = data.localId;
+                  setDiag('Conectado');
+                } catch (e) {}
+              } else {
+                setDiag('Sincronizando');
+              }
+              if (callback) callback();
+            }
+          };
+          xhr.onerror = function() {
+            setDiag('Erro de rede');
+            if (callback) callback();
+          };
+          xhr.send(JSON.stringify({ returnSecureToken: true }));
+        } catch (e) {
+          if (callback) callback();
+        }
+      }
+
+      function setDiag(txt) {
+        if (syncDiagLabel) {
+          syncDiagLabel.textContent = txt;
+        }
+      }
+
+      // ===================================================================
+      // 3. TEMA VISUAL EXCLUSIVO POR APARELHO (PS4 vs CELULAR)
+      // ===================================================================
+      function applyVisualMode(mode) {
+        currentRole = mode;
+        var body = document.body;
+        var chatTopBar = document.getElementById('chatTopBar');
+        var contactAvatar = document.getElementById('contactAvatar');
+        var deviceBadge = document.getElementById('deviceBadge');
+        var barPs4Quick = document.getElementById('barPs4Quick');
+        var barQuickEmojis = document.getElementById('barQuickEmojis');
+        var formSend = document.getElementById('formSend');
+
+        if (mode === 'ps4') {
+          body.className = 'mode-ps4 flex flex-col min-h-screen';
+          chatTopBar.className = 'px-3 py-2.5 bg-[#001d4a] border-b border-sky-400/30 flex items-center justify-between gap-2 shrink-0';
+          contactAvatar.className = 'w-10 h-10 rounded-full bg-sky-400 flex items-center justify-center text-lg font-bold text-slate-950';
+          contactAvatar.textContent = '📱';
+          deviceBadge.textContent = 'Modo PS4';
+          deviceBadge.className = 'px-1.5 py-0.5 rounded bg-sky-400/20 text-sky-300 text-[10px] font-bold uppercase tracking-wider shrink-0';
+
+          chatMessages.className = 'flex-1 overflow-y-auto px-2 sm:px-4 py-3 ps4-wallpaper';
+          barPs4Quick.classList.remove('hidden');
+          barQuickEmojis.className = 'px-3 py-1.5 bg-[#001638] border-t border-sky-400/15 flex items-center justify-between gap-1 overflow-x-auto shrink-0';
+          formSend.className = 'px-2.5 py-2 bg-[#001638] flex items-center gap-2 shrink-0';
+          inputMsg.className = 'flex-1 px-4 py-3 rounded-full bg-[#072b66] border border-sky-400/30 text-white placeholder-sky-200/60 text-base focus:outline-none';
+          btnSend.className = 'w-12 h-12 rounded-full bg-sky-400 hover:bg-sky-300 text-slate-950 flex items-center justify-center shrink-0 shadow-lg';
+        } else {
+          body.className = 'mode-android flex flex-col min-h-screen';
+          chatTopBar.className = 'px-3 py-2.5 bg-[#202c33] border-b border-white/10 flex items-center justify-between gap-2 shrink-0';
+          contactAvatar.className = 'w-10 h-10 rounded-full bg-[#00a884] flex items-center justify-center text-lg font-bold text-[#0b141a]';
+          contactAvatar.textContent = '🎮';
+          deviceBadge.textContent = 'Celular';
+          deviceBadge.className = 'px-1.5 py-0.5 rounded bg-[#00a884]/20 text-[#00a884] text-[10px] font-bold uppercase tracking-wider shrink-0';
+
+          chatMessages.className = 'flex-1 overflow-y-auto px-2 sm:px-4 py-3 wa-wallpaper';
+          barPs4Quick.classList.add('hidden');
+          barQuickEmojis.className = 'px-3 py-1.5 bg-[#111b21] border-t border-white/5 flex items-center justify-between gap-1 overflow-x-auto shrink-0';
+          formSend.className = 'px-2.5 py-2 bg-[#111b21] flex items-center gap-2 shrink-0';
+          inputMsg.className = 'flex-1 px-4 py-3 rounded-full bg-[#2a3942] text-white placeholder-[#8696a0] text-base focus:outline-none';
+          btnSend.className = 'w-12 h-12 rounded-full bg-[#00a884] hover:bg-[#02c39a] text-[#0b141a] flex items-center justify-center shrink-0 shadow-lg';
+        }
+
+        updatePresenceUI();
+      }
+
+      // ===================================================================
+      // 4. STATUS ONLINE / VISTO POR ÚLTIMO EM TEMPO REAL
+      // ===================================================================
+      function formatLastSeenTime(ts) {
+        if (!ts || isNaN(ts)) return '';
+        var d = new Date(Number(ts));
+        var hh = ('0' + d.getHours()).slice(-2);
+        var mm = ('0' + d.getMinutes()).slice(-2);
+        return hh + ':' + mm;
+      }
+
+      function updatePresenceUI() {
+        var dot = document.getElementById('connDot');
+        var txt = document.getElementById('connText');
+        var statusRow = document.getElementById('contactStatus');
+        var avatarBadge = document.getElementById('avatarOnlineBadge');
+        var contactTitle = document.getElementById('contactTitle');
+        if (!dot || !txt || !statusRow) return;
+
+        var defaultPeerLabel = (currentRole === 'ps4') ? 'Primo (Celular)' : 'Primo (PS4)';
+        if (peerPresence && peerPresence.name) {
+          contactTitle.textContent = peerPresence.name;
+        } else {
+          contactTitle.textContent = defaultPeerLabel;
+        }
+
+        var now = Date.now();
+        var isOnline = false;
+        if (peerPresence && peerPresence.online === true && peerPresence.lastSeen) {
+          if ((now - Number(peerPresence.lastSeen)) < 16000) {
+            isOnline = true;
+          }
+        }
+
+        if (isOnline) {
+          dot.className = 'inline-block w-2 h-2 rounded-full bg-[#00e676] shrink-0';
+          txt.textContent = 'online';
+          statusRow.className = 'text-xs text-[#00e676] font-bold truncate mt-0.5 flex items-center gap-1.5';
+          if (avatarBadge) {
+            avatarBadge.className = (currentRole === 'ps4')
+              ? 'absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#00e676] border-2 border-[#001d4a]'
+              : 'absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#00e676] border-2 border-[#202c33]';
+          }
+        } else if (peerPresence && peerPresence.lastSeen) {
+          dot.className = 'hidden';
+          txt.textContent = 'visto por último às ' + formatLastSeenTime(peerPresence.lastSeen);
+          statusRow.className = (currentRole === 'ps4')
+            ? 'text-xs text-sky-200/80 font-medium truncate mt-0.5 flex items-center gap-1.5'
+            : 'text-xs text-[#8696a0] font-medium truncate mt-0.5 flex items-center gap-1.5';
+          if (avatarBadge) avatarBadge.className = 'hidden';
+        } else {
+          dot.className = 'hidden';
+          txt.textContent = 'offline • aguardando entrar';
+          statusRow.className = (currentRole === 'ps4')
+            ? 'text-xs text-sky-200/75 font-medium truncate mt-0.5 flex items-center gap-1.5'
+            : 'text-xs text-[#8696a0] font-medium truncate mt-0.5 flex items-center gap-1.5';
+          if (avatarBadge) avatarBadge.className = 'hidden';
+        }
+      }
+
+      function publishMyPresence(isOnline) {
+        if (!firebaseConfig || !firebaseConfig.projectId) return;
+        try {
+          var roleDocId = currentRole;
+          var url = 'https://firestore.googleapis.com/v1/projects/' +
+            encodeURIComponent(firebaseConfig.projectId) +
+            '/databases/(default)/documents/artifacts/' +
+            encodeURIComponent(appId) +
+            '/public/data/' + PRESENCE_COLLECTION + '/' + encodeURIComponent(roleDocId);
+
+          var payload = {
+            fields: {
+              role: { stringValue: String(roleDocId) },
+              name: { stringValue: String(myName) },
+              online: { booleanValue: Boolean(isOnline) },
+              lastSeen: { integerValue: String(Math.floor(Date.now())) }
+            }
+          };
+
+          var xhr = new XMLHttpRequest();
+          xhr.open('PATCH', url, true);
+          xhr.setRequestHeader('Content-Type', 'application/json');
+          if (idToken) {
+            xhr.setRequestHeader('Authorization', 'Bearer ' + idToken);
+          }
+          xhr.send(JSON.stringify(payload));
+        } catch (e) {}
+      }
+
+      function fetchPeerPresence() {
+        if (!firebaseConfig || !firebaseConfig.projectId) return;
+        try {
+          var peerRole = (currentRole === 'ps4') ? 'android' : 'ps4';
+          var url = 'https://firestore.googleapis.com/v1/projects/' +
+            encodeURIComponent(firebaseConfig.projectId) +
+            '/databases/(default)/documents/artifacts/' +
+            encodeURIComponent(appId) +
+            '/public/data/' + PRESENCE_COLLECTION + '/' + encodeURIComponent(peerRole) +
+            '?t=' + Date.now();
+
+          var xhr = new XMLHttpRequest();
+          xhr.open('GET', url, true);
+          if (idToken) {
+            xhr.setRequestHeader('Authorization', 'Bearer ' + idToken);
+          }
+          xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4) {
+              if (xhr.status >= 200 && xhr.status < 300) {
+                try {
+                  var doc = JSON.parse(xhr.responseText);
+                  var f = doc.fields || {};
+                  peerPresence = {
+                    role: f.role ? f.role.stringValue : peerRole,
+                    name: f.name ? f.name.stringValue : '',
+                    online: f.online ? Boolean(f.online.booleanValue) : false,
+                    lastSeen: f.lastSeen ? Number(f.lastSeen.integerValue || f.lastSeen.doubleValue || 0) : 0
+                  };
+                  updatePresenceUI();
+                } catch (e) {}
+              } else if (xhr.status === 404) {
+                peerPresence = null;
+                updatePresenceUI();
+              }
+            }
+          };
+          xhr.send();
+        } catch (e) {}
+      }
+
+      // ===================================================================
+      // 5. ENVIO E LEITURA DE MENSAGENS VIA REST API (SEM CACHE NO PS4)
+      // ===================================================================
+      function mergeMessages(serverItems) {
+        var map = {};
+        var merged = [];
+        var i;
+
+        for (i = 0; i < serverItems.length; i++) {
+          var sItem = serverItems[i];
+          var sKey = sItem.msgId || sItem.id;
+          if (!sKey) continue;
+          sItem.pending = false;
+          map[sKey] = sItem;
+        }
+
+        for (i = 0; i < localMsgs.length; i++) {
+          var lItem = localMsgs[i];
+          var lKey = lItem.msgId || lItem.id;
+          if (!lKey) continue;
+          if (!map[lKey] && lItem.pending) {
+            map[lKey] = lItem;
+          }
+        }
+
+        for (var k in map) {
+          if (Object.prototype.hasOwnProperty.call(map, k)) {
+            merged.push(map[k]);
+          }
+        }
+
+        merged.sort(function(a, b) {
+          return (a.ts || 0) - (b.ts || 0);
+        });
+
+        localMsgs = merged;
+        renderMessages(localMsgs);
+      }
+
+      function fetchMessagesRest() {
+        if (!firebaseConfig || !firebaseConfig.projectId) return;
+        try {
+          var url = 'https://firestore.googleapis.com/v1/projects/' +
+            encodeURIComponent(firebaseConfig.projectId) +
+            '/databases/(default)/documents/artifacts/' +
+            encodeURIComponent(appId) +
+            '/public/data/' + COLLECTION_NAME +
+            '?pageSize=100&t=' + Date.now();
+
+          var xhr = new XMLHttpRequest();
+          xhr.open('GET', url, true);
+          if (idToken) {
+            xhr.setRequestHeader('Authorization', 'Bearer ' + idToken);
+          }
+          xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4) {
+              if (xhr.status >= 200 && xhr.status < 300) {
+                try {
+                  var resp = JSON.parse(xhr.responseText);
+                  var docs = resp.documents || [];
+                  var parsed = [];
+                  for (var i = 0; i < docs.length; i++) {
+                    var f = docs[i].fields || {};
+                    var parts = (docs[i].name || '').split('/');
+                    var docId = parts[parts.length - 1];
+                    parsed.push({
+                      id: docId,
+                      msgId: f.msgId ? f.msgId.stringValue : docId,
+                      text: f.text ? f.text.stringValue : '',
+                      name: f.name ? f.name.stringValue : '',
+                      uid: f.uid ? f.uid.stringValue : '',
+                      role: f.role ? f.role.stringValue : '',
+                      time: f.time ? f.time.stringValue : '',
+                      ts: f.ts ? Number(f.ts.integerValue || f.ts.doubleValue || 0) : 0,
+                      pending: false
+                    });
+                  }
+                  setDiag('Online');
+                  mergeMessages(parsed);
+                } catch (e) {}
+              } else {
+                setDiag('Erro ' + xhr.status);
+              }
+            }
+          };
+          xhr.send();
+        } catch (e) {}
+      }
+
+      function markMessageDelivered(msgId) {
+        var changed = false;
+        for (var i = 0; i < localMsgs.length; i++) {
+          if ((localMsgs[i].msgId === msgId || localMsgs[i].id === msgId) && localMsgs[i].pending) {
+            localMsgs[i].pending = false;
+            changed = true;
+          }
+        }
+        if (changed) {
+          renderMessages(localMsgs);
+        }
+      }
+
+      function sendMessageRest(msgObj) {
+        if (!firebaseConfig || !firebaseConfig.projectId) {
+          markMessageDelivered(msgObj.msgId);
+          return;
+        }
+        try {
+          var url = 'https://firestore.googleapis.com/v1/projects/' +
+            encodeURIComponent(firebaseConfig.projectId) +
+            '/databases/(default)/documents/artifacts/' +
+            encodeURIComponent(appId) +
+            '/public/data/' + COLLECTION_NAME +
+            '?documentId=' + encodeURIComponent(msgObj.msgId);
+
+          var payload = {
+            fields: {
+              msgId: { stringValue: String(msgObj.msgId) },
+              text: { stringValue: String(msgObj.text) },
+              name: { stringValue: String(msgObj.name) },
+              uid: { stringValue: String(msgObj.uid) },
+              role: { stringValue: String(msgObj.role) },
+              time: { stringValue: String(msgObj.time) },
+              ts: { integerValue: String(Math.floor(msgObj.ts)) }
+            }
+          };
+
+          var xhr = new XMLHttpRequest();
+          xhr.open('POST', url, true);
+          xhr.setRequestHeader('Content-Type', 'application/json');
+          if (idToken) {
+            xhr.setRequestHeader('Authorization', 'Bearer ' + idToken);
+          }
+          xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4) {
+              if (xhr.status >= 200 && xhr.status < 300) {
+                markMessageDelivered(msgObj.msgId);
+                setDiag('Online');
+              } else {
+                setDiag('Falha envio (' + xhr.status + ')');
+              }
+            }
+          };
+          xhr.send(JSON.stringify(payload));
+        } catch (e) {
+          setDiag('Erro ao enviar');
+        }
+      }
+
+      // ===================================================================
+      // 6. DESENHO DOS BALÕES ESTILO WHATSAPP
+      // ===================================================================
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderMessages(list) {
+        var bannerClass = (currentRole === 'ps4')
+          ? 'bg-[#041d42] text-sky-200 border border-sky-400/20'
+          : 'bg-[#182229] text-[#8696a0]';
+
+        var tipText = (currentRole === 'ps4')
+          ? '🎮 Modo PS4 • Aperte o botão PS 2x para voltar ao jogo'
+          : '📱 Modo Celular • Chat direto com o PS4';
+
+        var html = '<div class="text-center my-2"><span class="inline-block px-3 py-1 rounded-lg ' +
+          bannerClass + ' text-[11px] shadow">' + tipText + '</span></div>';
+
+        var doubleCheckSvg = '<svg class="w-4 h-3.5 inline-block text-[#53bdeb]" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M1.5 7.5L5 11L12.5 3.5" />' +
+          '<path d="M6.5 7.5L10 11L17.5 3.5" />' +
+          '</svg>';
+
+        var clockSpan = '<span class="text-[11px] leading-none" title="Enviando...">🕒</span>';
+
+        for (var i = 0; i < list.length; i++) {
+          var m = list[i];
+          var msgRole = m.role || '';
+          var isMine = msgRole ? (msgRole === currentRole) : (m.uid === myUid);
+          var rowClass = isMine ? 'mine' : 'theirs';
+
+          var senderHeader = '';
+          if (!isMine) {
+            var senderLabel = m.name || (msgRole === 'ps4' ? 'Primo (PS4)' : 'Primo (Celular)');
+            var nameColorClass = (msgRole === 'ps4') ? 'text-sky-400' : 'text-[#00a884]';
+            senderHeader = '<div class="text-xs font-bold ' + nameColorClass + ' mb-0.5">' + escapeHtml(senderLabel) + '</div>';
+          }
+
+          var statusIcon = '';
+          if (isMine) {
+            statusIcon = m.pending ? clockSpan : doubleCheckSvg;
+          }
+
+          html += '<div class="msg-row">' +
+                    '<div class="bubble ' + rowClass + '">' +
+                      senderHeader +
+                      '<span>' + escapeHtml(m.text) + '</span>' +
+                      '<span class="bubble-meta">' +
+                        '<span>' + escapeHtml(m.time || '') + '</span>' +
+                        statusIcon +
+                      '</span>' +
+                      '<div style="clear: both;"></div>' +
+                    '</div>' +
+                  '</div>';
+        }
+
+        chatMessages.innerHTML = html;
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      // ===================================================================
+      // 7. AÇÕES DO USUÁRIO E LOOPS DE SINCRONIZAÇÃO
+      // ===================================================================
+      function sendMessage(rawText) {
+        var nowMs = Date.now();
+        if (nowMs - lastSendLock < 250) return;
+
+        var text = (rawText || '').trim();
+        if (!text) return;
+        lastSendLock = nowMs;
+
+        var now = new Date();
+        var hh = ('0' + now.getHours()).slice(-2);
+        var mm = ('0' + now.getMinutes()).slice(-2);
+        var uniqueId = 'msg_' + nowMs + '_' + Math.random().toString(36).substr(2, 6);
+
+        var msgObj = {
+          id: uniqueId,
+          msgId: uniqueId,
+          text: text,
+          name: myName,
+          uid: myUid,
+          role: currentRole,
+          time: hh + ':' + mm,
+          ts: nowMs,
+          pending: true
+        };
+
+        localMsgs.push(msgObj);
+        renderMessages(localMsgs);
+        sendMessageRest(msgObj);
+      }
+
+      function triggerInputSend(evt) {
+        if (evt && evt.preventDefault) evt.preventDefault();
+        var val = inputMsg.value;
+        if (!val || !val.trim()) return false;
+        inputMsg.value = '';
+        sendMessage(val);
+        try { inputMsg.focus(); } catch (e) {}
+        return false;
+      }
+
+      function clearChat() {
+        var toDelete = localMsgs.slice();
+        localMsgs = [];
+        renderMessages([]);
+
+        if (!firebaseConfig || !firebaseConfig.projectId) return;
+        for (var i = 0; i < toDelete.length; i++) {
+          var docId = toDelete[i].msgId || toDelete[i].id;
+          if (!docId) continue;
+          try {
+            var delUrl = 'https://firestore.googleapis.com/v1/projects/' +
+              encodeURIComponent(firebaseConfig.projectId) +
+              '/databases/(default)/documents/artifacts/' +
+              encodeURIComponent(appId) +
+              '/public/data/' + COLLECTION_NAME + '/' + encodeURIComponent(docId);
+
+            var xhr = new XMLHttpRequest();
+            xhr.open('DELETE', delUrl, true);
+            if (idToken) {
+              xhr.setRequestHeader('Authorization', 'Bearer ' + idToken);
+            }
+            xhr.send();
+          } catch (e) {}
+        }
+      }
+
+      function startLoops() {
+        if (pollTimer) clearInterval(pollTimer);
+        if (heartbeatTimer) clearInterval(heartbeatTimer);
+
+        publishMyPresence(true);
+        fetchMessagesRest();
+        fetchPeerPresence();
+
+        // Atualiza mensagens e status online a cada 1.5 segundos
+        pollTimer = setInterval(function() {
+          fetchMessagesRest();
+          fetchPeerPresence();
+        }, 1500);
+
+        // Envia pulso de "online" a cada 5 segundos
+        heartbeatTimer = setInterval(function() {
+          publishMyPresence(true);
+        }, 5000);
+      }
+
+      // Funções globais
+      window.partyTriggerSend = function(evt) { return triggerInputSend(evt); };
+      window.partyHandleSubmit = function(evt) { return triggerInputSend(evt); };
+      window.partyHandleKey = function(evt) {
+        var e = evt || window.event;
+        if (e && (e.keyCode === 13 || e.which === 13 || e.key === 'Enter')) {
+          if (e.preventDefault) e.preventDefault();
+          triggerInputSend(e);
+        }
+      };
+
+      window.partyQuickSend = function(txt) {
+        sendMessage(txt);
+      };
+
+      window.partyInsertEmoji = function(em) {
+        inputMsg.value = (inputMsg.value || '') + em;
+        try { inputMsg.focus(); } catch (e) {}
+      };
+
+      window.partyManualSync = function() {
+        setDiag('Atualizando...');
+        fetchMessagesRest();
+        fetchPeerPresence();
+      };
+
+      window.partyClear = function() {
+        clearChat();
+      };
+
+      window.partyToggleNameBox = function() {
+        if (nameEditBox.classList.contains('hidden')) {
+          customNameInput.value = myName;
+          nameEditBox.classList.remove('hidden');
+          try { customNameInput.focus(); } catch (e) {}
+        } else {
+          nameEditBox.classList.add('hidden');
+        }
+      };
+
+      window.partySaveName = function() {
+        var typed = (customNameInput.value || '').trim();
+        if (typed) {
+          myName = typed;
+          publishMyPresence(true);
+        }
+        nameEditBox.classList.add('hidden');
+      };
+
+      window.partySwitchMode = function() {
+        publishMyPresence(false);
+        var nextMode = (currentRole === 'ps4') ? 'android' : 'ps4';
+        myName = (nextMode === 'ps4') ? 'Primo (PS4)' : 'Eu (Celular)';
+        peerPresence = null;
+        applyVisualMode(nextMode);
+        renderMessages(localMsgs);
+        publishMyPresence(true);
+        fetchPeerPresence();
+      };
+
+      // Marca offline ao fechar ou minimizar aba
+      window.addEventListener('pagehide', function() { publishMyPresence(false); });
+      window.addEventListener('beforeunload', function() { publishMyPresence(false); });
+      document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'hidden') {
+          publishMyPresence(false);
+        } else if (document.visibilityState === 'visible') {
+          publishMyPresence(true);
+          fetchMessagesRest();
+          fetchPeerPresence();
+        }
+      });
+
+      // Inicialização automática imediata
+      applyVisualMode(currentRole);
+      renderMessages([]);
+      authenticateRest(function() {
+        startLoops();
+      });
+    })();
+  </script>
+</body>
+</html>
