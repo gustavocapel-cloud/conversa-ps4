@@ -14,8 +14,6 @@
       flex-direction: column;
       overflow: hidden;
     }
-
-    /* Cabeçalho estilo PS4 */
     header {
       background: rgba(10, 25, 55, 0.85);
       padding: 14px 18px;
@@ -30,8 +28,6 @@
     #presence-bar { font-size: 12px; color: #94a3b8; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .online-pill { color: #4ade80; font-weight: bold; }
     #typing-indicator { color: #fbbf24; font-style: italic; font-weight: bold; }
-
-    /* Barra de Usuário */
     #user-bar {
       background: rgba(15, 35, 70, 0.7);
       padding: 10px 16px;
@@ -48,11 +44,11 @@
       color: #fff;
       padding: 8px 12px;
       border-radius: 8px;
-      width: 140px;
+      width: 130px;
       font-size: 15px;
       font-weight: bold;
     }
-    .bar-actions { margin-left: auto; display: flex; gap: 8px; }
+    .bar-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
     .bar-btn {
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid #475569;
@@ -64,8 +60,16 @@
     }
     .bar-btn:hover, .bar-btn:focus { border-color: #38bdf8; color: #fff; outline: none; }
     .bar-btn.active { border-color: #38bdf8; color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
-
-    /* Área de Mensagens */
+    .bar-btn.call-btn {
+      border-color: #4ade80;
+      color: #4ade80;
+      background: rgba(74, 222, 128, 0.12);
+      font-weight: bold;
+    }
+    .bar-btn.call-btn:hover {
+      background: #4ade80;
+      color: #040d1f;
+    }
     #chat-box {
       flex: 1;
       overflow-y: auto;
@@ -98,8 +102,6 @@
     }
     .msg.mine .msg-header { color: #e0f2fe; }
     .msg-text { font-size: 16px; line-height: 1.45; }
-
-    /* Imagens e Arquivos no Chat */
     .msg-img {
       max-width: 100%;
       max-height: 280px;
@@ -124,8 +126,6 @@
       font-weight: bold;
     }
     .file-card:hover { background: rgba(0, 0, 0, 0.5); }
-
-    /* Barra de Mensagens Rápidas (Ótima para controle PS4) */
     #quick-replies {
       background: rgba(8, 20, 45, 0.9);
       padding: 8px 12px;
@@ -151,8 +151,6 @@
       font-weight: bold;
       outline: none;
     }
-
-    /* Área de Digitação e Anexo */
     #input-area {
       background: rgba(10, 25, 55, 0.95);
       padding: 12px;
@@ -212,8 +210,9 @@
     <label for="username">Seu nome:</label>
     <input type="text" id="username" placeholder="Ex: Gustavo" maxlength="20">
     <div class="bar-actions">
+      <button id="call-btn" class="bar-btn call-btn" onclick="abrirCall()">🎙️ Call</button>
       <button id="sound-btn" class="bar-btn active" onclick="alternarSom()">Som: ON</button>
-      <button id="clear-btn" class="bar-btn" onclick="limparChat()">Limpar chat</button>
+      <button id="clear-btn" class="bar-btn" onclick="limparChat()">Limpar</button>
     </div>
   </div>
 
@@ -238,6 +237,7 @@
     var BASE_DB = "https://chat-ps4-default-rtdb.firebaseio.com";
     var DB_MSG_URL = BASE_DB + "/mensagens.json";
     var DB_STATUS_URL = BASE_DB + "/status.json";
+    var CALL_URL = "https://meet.jit.si/ChatPS4GustavoPrimo#config.startWithVideoMuted=true";
 
     var chatBox = document.getElementById("chat-box");
     var msgInput = document.getElementById("msg-input");
@@ -255,7 +255,6 @@
     var digitandoAgora = false;
     var timerDigitando = null;
 
-    // ID único da sessão para controlar status online
     var sessionId = localStorage.getItem("chat_ps4_sid");
     if (!sessionId) {
       sessionId = "user_" + Math.random().toString(36).substr(2, 9);
@@ -270,7 +269,6 @@
       atualizarPresenca();
     });
 
-    // Detecta quando está digitando
     msgInput.addEventListener("input", function() {
       if (!digitandoAgora && msgInput.value.trim().length > 0) {
         digitandoAgora = true;
@@ -335,6 +333,17 @@
       }
     }
 
+    function abrirCall() {
+      inicializarAudio();
+      var autor = (userInput.value || "PS4 / Celular").trim();
+      postarNoFirebase({
+        autor: autor,
+        texto: "🎙️ Entrou na sala de voz! Clique no botão verde [🎙️ Call] pelo celular ou PC para falar.",
+        hora: new Date().getTime()
+      });
+      window.open(CALL_URL, "_blank");
+    }
+
     function formatarHora(timestamp) {
       var d = new Date(timestamp);
       var h = ("0" + d.getHours()).slice(-2);
@@ -350,7 +359,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Atualiza status Online e Digitando no Firebase
     function atualizarPresenca() {
       var meuNome = (userInput.value || "Anónimo").trim();
       var url = BASE_DB + "/status/" + sessionId + ".json";
@@ -383,7 +391,6 @@
               for (var i = 0; i < keys.length; i++) {
                 var u = dados[keys[i]];
                 if (!u || !u.visto) continue;
-                // Considera online se enviou sinal nos últimos 12 segundos
                 if (agora - u.visto < 12000) {
                   if (onlineLista.indexOf(u.nome) === -1) {
                     onlineLista.push(u.nome);
@@ -543,7 +550,6 @@
       var autor = (userInput.value || "PS4 / Celular").trim();
       localStorage.setItem("chat_ps4_nome", autor);
 
-      // Se for imagem, comprime automaticamente para caber leve no Firebase
       if (file.type.indexOf("image/") === 0) {
         var reader = new FileReader();
         reader.onload = function(ev) {
@@ -581,7 +587,6 @@
         };
         reader.readAsDataURL(file);
       } else {
-        // Outros arquivos: limite de 1.5 MB para não travar o banco
         if (file.size > 1572864) {
           alert("Arquivo muito grande! O limite para envio direto no chat é 1,5 MB.");
           fileInput.value = "";
@@ -618,7 +623,6 @@
       xhr.send();
     }
 
-    // Inicia loops de atualização
     atualizarPresenca();
     carregarPresenca();
     carregarMensagens();
