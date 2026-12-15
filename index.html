@@ -8,6 +8,9 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, Helvetica, sans-serif; }
     body {
       background: radial-gradient(circle at 20% 20%, #0d2b5c 0%, #061229 55%, #020813 100%);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
       color: #f8fafc;
       height: 100vh;
       display: flex;
@@ -15,7 +18,7 @@
       overflow: hidden;
     }
     header {
-      background: rgba(10, 25, 55, 0.85);
+      background: rgba(10, 25, 55, 0.88);
       padding: 14px 18px;
       border-bottom: 1px solid rgba(56, 189, 248, 0.3);
       display: flex;
@@ -29,7 +32,7 @@
     .online-pill { color: #4ade80; font-weight: bold; }
     #typing-indicator { color: #fbbf24; font-style: italic; font-weight: bold; }
     #user-bar {
-      background: rgba(15, 35, 70, 0.7);
+      background: rgba(15, 35, 70, 0.82);
       padding: 10px 16px;
       border-bottom: 1px solid rgba(56, 189, 248, 0.2);
       display: flex;
@@ -50,7 +53,7 @@
     }
     .bar-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
     .bar-btn {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.08);
       border: 1px solid #475569;
       color: #cbd5e1;
       padding: 8px 12px;
@@ -59,11 +62,11 @@
       cursor: pointer;
     }
     .bar-btn:hover, .bar-btn:focus { border-color: #38bdf8; color: #fff; outline: none; }
-    .bar-btn.active { border-color: #38bdf8; color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
+    .bar-btn.active { border-color: #38bdf8; color: #38bdf8; background: rgba(56, 189, 248, 0.15); }
     .bar-btn.call-btn {
       border-color: #4ade80;
       color: #4ade80;
-      background: rgba(74, 222, 128, 0.12);
+      background: rgba(74, 222, 128, 0.15);
       font-weight: bold;
     }
     .bar-btn.call-btn:hover {
@@ -82,14 +85,14 @@
       max-width: 82%;
       padding: 12px 15px;
       border-radius: 14px;
-      background: rgba(20, 42, 82, 0.85);
-      border: 1px solid rgba(56, 189, 248, 0.25);
+      background: rgba(15, 32, 65, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.3);
       word-wrap: break-word;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     }
     .msg.mine {
       align-self: flex-end;
-      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.92) 0%, rgba(3, 105, 161, 0.92) 100%);
       border-color: #38bdf8;
     }
     .msg-header {
@@ -117,7 +120,7 @@
       gap: 8px;
       margin-top: 6px;
       padding: 10px 14px;
-      background: rgba(0, 0, 0, 0.3);
+      background: rgba(0, 0, 0, 0.35);
       border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 8px;
       color: #fff;
@@ -125,9 +128,9 @@
       font-size: 14px;
       font-weight: bold;
     }
-    .file-card:hover { background: rgba(0, 0, 0, 0.5); }
+    .file-card:hover { background: rgba(0, 0, 0, 0.55); }
     #quick-replies {
-      background: rgba(8, 20, 45, 0.9);
+      background: rgba(8, 20, 45, 0.92);
       padding: 8px 12px;
       border-top: 1px solid rgba(56, 189, 248, 0.2);
       display: flex;
@@ -136,7 +139,7 @@
       white-space: nowrap;
     }
     .quick-btn {
-      background: rgba(56, 189, 248, 0.15);
+      background: rgba(56, 189, 248, 0.18);
       border: 1px solid rgba(56, 189, 248, 0.45);
       color: #e0f2fe;
       padding: 8px 14px;
@@ -191,6 +194,52 @@
       cursor: pointer;
     }
     #send-btn:hover, #send-btn:active { background: #0284c7; color: #fff; }
+    #bg-modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: #0d2147;
+      border: 1px solid #38bdf8;
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    }
+    .modal-box h3 { color: #38bdf8; font-size: 18px; }
+    .modal-box p { font-size: 13px; color: #cbd5e1; line-height: 1.4; }
+    #bg-url-input {
+      background: #040d1f;
+      border: 1px solid #475569;
+      color: #fff;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 15px;
+      width: 100%;
+    }
+    #bg-url-input:focus { border-color: #38bdf8; outline: none; }
+    .modal-btns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
+    .modal-btn {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-save { background: #38bdf8; color: #040d1f; }
+    .btn-remove { background: #ef4444; color: #fff; }
+    .btn-cancel { background: #334155; color: #fff; }
   </style>
 </head>
 <body>
@@ -210,6 +259,7 @@
     <label for="username">Seu nome:</label>
     <input type="text" id="username" placeholder="Ex: Gustavo" maxlength="20">
     <div class="bar-actions">
+      <button id="bg-btn" class="bar-btn" onclick="abrirModalFundo()">🖼️ Fundo</button>
       <button id="call-btn" class="bar-btn call-btn" onclick="abrirCall()">🎙️ Call</button>
       <button id="sound-btn" class="bar-btn active" onclick="alternarSom()">Som: ON</button>
       <button id="clear-btn" class="bar-btn" onclick="limparChat()">Limpar</button>
@@ -233,10 +283,24 @@
     <button type="submit" id="send-btn">Enviar</button>
   </form>
 
+  <div id="bg-modal">
+    <div class="modal-box">
+      <h3>🖼️ Papel de Parede Compartilhado</h3>
+      <p>Cole o link direto de uma imagem da internet (terminado em .jpg, .png, .webp). O fundo muda para vocês dois!</p>
+      <input type="text" id="bg-url-input" placeholder="https://exemplo.com/imagem.jpg">
+      <div class="modal-btns">
+        <button type="button" class="modal-btn btn-remove" onclick="removerFundo()">Padrão</button>
+        <button type="button" class="modal-btn btn-cancel" onclick="fecharModalFundo()">Cancelar</button>
+        <button type="button" class="modal-btn btn-save" onclick="salvarFundo()">Aplicar</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     var BASE_DB = "https://chat-ps4-default-rtdb.firebaseio.com";
     var DB_MSG_URL = BASE_DB + "/mensagens.json";
     var DB_STATUS_URL = BASE_DB + "/status.json";
+    var DB_CONFIG_URL = BASE_DB + "/config.json";
     var CALL_URL = "https://meet.jit.si/ChatPS4GustavoPrimo#config.startWithVideoMuted=true";
 
     var chatBox = document.getElementById("chat-box");
@@ -247,6 +311,8 @@
     var typingEl = document.getElementById("typing-indicator");
     var soundBtn = document.getElementById("sound-btn");
     var fileInput = document.getElementById("file-input");
+    var bgModal = document.getElementById("bg-modal");
+    var bgUrlInput = document.getElementById("bg-url-input");
 
     var ultimoJson = "";
     var totalMensagensAnterior = null;
@@ -254,6 +320,7 @@
     var audioCtx = null;
     var digitandoAgora = false;
     var timerDigitando = null;
+    var fundoAtual = "";
 
     var sessionId = localStorage.getItem("chat_ps4_sid");
     if (!sessionId) {
@@ -280,6 +347,62 @@
         atualizarPresenca();
       }, 2500);
     });
+
+    function abrirModalFundo() {
+      bgUrlInput.value = fundoAtual;
+      bgModal.style.display = "flex";
+    }
+
+    function fecharModalFundo() {
+      bgModal.style.display = "none";
+    }
+
+    function aplicarVisualFundo(url) {
+      if (url && url.trim().length > 5) {
+        var limpa = url.replace(/"/g, "").replace(/'/g, "");
+        document.body.style.backgroundImage = 'linear-gradient(rgba(2, 8, 19, 0.55), rgba(2, 8, 19, 0.55)), url("' + limpa + '")';
+      } else {
+        document.body.style.backgroundImage = "radial-gradient(circle at 20% 20%, #0d2b5c 0%, #061229 55%, #020813 100%)";
+      }
+    }
+
+    function salvarFundo() {
+      var novaUrl = bgUrlInput.value.trim();
+      var xhr = new XMLHttpRequest();
+      xhr.open("PUT", DB_CONFIG_URL, true);
+      xhr.setRequestHeader("Content-Type", "application/json");
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+          fundoAtual = novaUrl;
+          aplicarVisualFundo(novaUrl);
+          fecharModalFundo();
+        }
+      };
+      xhr.send(JSON.stringify({ fundoUrl: novaUrl }));
+    }
+
+    function removerFundo() {
+      bgUrlInput.value = "";
+      salvarFundo();
+    }
+
+    function carregarConfig() {
+      var xhr = new XMLHttpRequest();
+      xhr.open("GET", DB_CONFIG_URL + "?t=" + new Date().getTime(), true);
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+          try {
+            var cfg = JSON.parse(xhr.responseText);
+            var urlBanco = (cfg && cfg.fundoUrl) ? cfg.fundoUrl : "";
+            if (urlBanco !== fundoAtual) {
+              fundoAtual = urlBanco;
+              aplicarVisualFundo(fundoAtual);
+            }
+          } catch (e) {}
+        }
+      };
+      xhr.send();
+    }
 
     function inicializarAudio() {
       try {
@@ -626,10 +749,12 @@
     atualizarPresenca();
     carregarPresenca();
     carregarMensagens();
+    carregarConfig();
 
     setInterval(carregarMensagens, 2000);
     setInterval(atualizarPresenca, 5000);
     setInterval(carregarPresenca, 3000);
+    setInterval(carregarConfig, 4000);
   </script>
 </body>
 </html>
