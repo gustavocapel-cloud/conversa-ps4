@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Chat PS4</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+    body { background-color: #0f172a; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; }
+    header { background-color: #1e293b; padding: 14px 16px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 18px; color: #38bdf8; }
+    #status { font-size: 12px; color: #4ade80; }
+    #user-bar { background-color: #1e293b; padding: 8px 16px; border-bottom: 1px solid #334155; display: flex; gap: 8px; align-items: center; font-size: 13px; }
+    #username { background: #0f172a; border: 1px solid #475569; color: #fff; padding: 6px 10px; border-radius: 6px; width: 140px; font-size: 14px; }
+    #chat-box { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 80%; padding: 10px 14px; border-radius: 12px; background-color: #1e293b; border: 1px solid #334155; word-wrap: break-word; }
+    .msg.mine { align-self: flex-end; background-color: #0284c7; border-color: #0369a1; }
+    .msg-header { font-size: 11px; color: #94a3b8; margin-bottom: 4px; display: flex; justify-content: space-between; gap: 12px; }
+    .msg.mine .msg-header { color: #e0f2fe; }
+    .msg-text { font-size: 15px; line-height: 1.4; }
+    #input-area { background-color: #1e293b; padding: 12px; border-top: 1px solid #334155; display: flex; gap: 8px; }
+    #msg-input { flex: 1; background: #0f172a; border: 1px solid #475569; color: #fff; padding: 12px; border-radius: 8px; font-size: 16px; }
+    #send-btn { background: #38bdf8; color: #0f172a; border: none; padding: 0 20px; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; }
+    #send-btn:active { background: #0284c7; color: #fff; }
+    #clear-btn { background: transparent; border: 1px solid #475569; color: #94a3b8; padding: 4px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; margin-left: auto; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Chat PS4 &amp; Telemóvel</h1>
+    <span id="status">● Online</span>
+  </header>
+
+  <div id="user-bar">
+    <label for="username">O teu nome:</label>
+    <input type="text" id="username" placeholder="Ex: Gustavo" maxlength="20">
+    <button id="clear-btn" onclick="limparChat()">Limpar chat</button>
+  </div>
+
+  <div id="chat-box"></div>
+
+  <form id="input-area" onsubmit="enviarMensagem(event)">
+    <input type="text" id="msg-input" placeholder="Escreve uma mensagem..." autocomplete="off" required>
+    <button type="submit" id="send-btn">Enviar</button>
+  </form>
+
+  <script>
+    // Ligação direta ao teu Firebase Realtime Database
+    var DB_URL = "https://chat-ps4-default-rtdb.firebaseio.com/mensagens.json";
+
+    var chatBox = document.getElementById("chat-box");
+    var msgInput = document.getElementById("msg-input");
+    var userInput = document.getElementById("username");
+    var statusEl = document.getElementById("status");
+    var ultimoJson = "";
+
+    // Guarda o nome escolhido no navegador para não ter de escrever sempre
+    if (localStorage.getItem("chat_ps4_nome")) {
+      userInput.value = localStorage.getItem("chat_ps4_nome");
+    }
+    userInput.addEventListener("change", function() {
+      localStorage.setItem("chat_ps4_nome", userInput.value.trim());
+    });
+
+    function formatarHora(timestamp) {
+      var d = new Date(timestamp);
+      var h = ("0" + d.getHours()).slice(-2);
+      var m = ("0" + d.getMinutes()).slice(-2);
+      return h + ":" + m;
+    }
+
+    function escaparHtml(texto) {
+      return String(texto)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function carregarMensagens() {
+      var xhr = new XMLHttpRequest();
+      xhr.open("GET", DB_URL + "?t=" + new Date().getTime(), true);
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4) {
+          if (xhr.status === 200) {
+            statusEl.textContent = "● Online";
+            statusEl.style.color = "#4ade80";
+            if (xhr.responseText !== ultimoJson) {
+              ultimoJson = xhr.responseText;
+              renderizarMensagens(xhr.responseText);
+            }
+          } else {
+            statusEl.textContent = "● Erro de ligação";
+            statusEl.style.color = "#f87171";
+          }
+        }
+      };
+      xhr.send();
+    }
+
+    function renderizarMensagens(jsonTexto) {
+      var dados = null;
+      try {
+        dados = JSON.parse(jsonTexto);
+      } catch (e) {
+        return;
+      }
+
+      var meuNome = (userInput.value || "Anónimo").trim();
+      var html = "";
+
+      if (dados) {
+        var chaves = Object.keys(dados);
+        for (var i = 0; i < chaves.length; i++) {
+          var item = dados[chaves[i]];
+          if (!item || !item.texto) continue;
+          var autor = item.autor || "Anónimo";
+          var classe = (autor.toLowerCase() === meuNome.toLowerCase()) ? "msg mine" : "msg";
+          html += '<div class="' + classe + '">';
+          html += '  <div class="msg-header"><strong>' + escaparHtml(autor) + '</strong><span>' + formatarHora(item.hora || Date.now()) + '</span></div>';
+          html += '  <div class="msg-text">' + escaparHtml(item.texto) + '</div>';
+          html += '</div>';
+        }
+      }
+
+      chatBox.innerHTML = html;
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function enviarMensagem(e) {
+      e.preventDefault();
+      var texto = msgInput.value.trim();
+      if (!texto) return;
+
+      var autor = (userInput.value || "PS4 / Telemóvel").trim();
+      localStorage.setItem("chat_ps4_nome", autor);
+
+      var payload = JSON.stringify({
+        autor: autor,
+        texto: texto,
+        hora: new Date().getTime()
+      });
+
+      msgInput.value = "";
+
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", DB_URL, true);
+      xhr.setRequestHeader("Content-Type", "application/json");
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+          carregarMensagens();
+        }
+      };
+      xhr.send(payload);
+    }
+
+    function limparChat() {
+      if (!confirm("Apagar todas as mensagens para ambos?")) return;
+      var xhr = new XMLHttpRequest();
+      xhr.open("DELETE", DB_URL, true);
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+          ultimoJson = "";
+          carregarMensagens();
+        }
+      };
+      xhr.send();
+    }
+
+    // Atualiza as mensagens a cada 2 segundos (compatível com PS4)
+    carregarMensagens();
+    setInterval(carregarMensagens, 2000);
+  </script>
+</body>
+</html>
